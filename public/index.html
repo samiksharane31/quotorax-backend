@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuotoraX — Vendor Quotation Comparison System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B2A;
+  --blue: #1A56DB;
+  --blue-light: #EBF5FF;
+  --blue-mid: #C3DAFE;
+  --teal: #0694A2;
+  --teal-light: #D5F5F6;
+  --green: #057A55;
+  --green-light: #DEF7EC;
+  --amber: #B45309;
+  --amber-light: #FEF3C7;
+  --red: #C81E1E;
+  --red-light: #FDE8E8;
+  --purple: #6C2BD9;
+  --purple-light: #EDEBFE;
+  --pink: #D61F69;
+  --pink-light: #FCE7F3;
+  --slate: #64748B;
+  --slate-light: #F1F5F9;
+  --border: #E2E8F0;
+  --white: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+  --radius: 10px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,.16);
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --transition: .18s cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: #F8FAFC; color: var(--text); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+button { font-family: var(--font); cursor: pointer; border: none; }
+input, select, textarea { font-family: var(--font); }
+a { text-decoration: none; color: inherit; }
+
+/* ─── LAYOUT ─────────────────────────────────────────────────────────────── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ─── SIDEBAR ────────────────────────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  transition: width var(--transition), transform var(--transition);
+  overflow: hidden; position: relative; z-index: 200;
+}
+#sidebar.collapsed { width: 60px; }
+.sidebar-logo {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px; overflow: hidden;
+}
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(135deg, #1A56DB, #6C2BD9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; color: #fff; font-weight: 800;
+  font-family: var(--font-display);
+}
+.logo-text { overflow: hidden; white-space: nowrap; }
+.logo-text .name { color: #F1F5F9; font-weight: 800; font-size: 14px; letter-spacing: -.02em; font-family: var(--font-display); }
+.logo-text .sub { color: #475569; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+.nav-section { color: #475569; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 10px 8px 4px; white-space: nowrap; overflow: hidden; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 8px; margin-bottom: 1px;
+  color: #94A3B8; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all var(--transition); white-space: nowrap; overflow: hidden;
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,.06); color: #E2E8F0; }
+.nav-item.active { background: var(--blue); color: #fff; }
+.nav-item .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-item .badge-pill {
+  margin-left: auto; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; flex-shrink: 0;
+}
+.sidebar-user {
+  padding: 12px 12px 14px; border-top: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px; overflow: hidden;
+}
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; flex-shrink: 0; color: #fff;
+}
+.user-info { overflow: hidden; flex: 1; }
+.user-info .uname { color: #E2E8F0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info .urole { font-size: 10px; font-weight: 700; text-transform: capitalize; white-space: nowrap; }
+
+/* ─── MAIN ───────────────────────────────────────────────────────────────── */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar {
+  height: var(--topbar-h); background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; padding: 0 20px;
+  flex-shrink: 0; position: relative; z-index: 100;
+}
+.topbar-toggle {
+  background: var(--slate-light); border-radius: 7px; padding: 6px 7px;
+  display: flex; align-items: center; color: var(--slate); transition: all var(--transition);
+}
+.topbar-toggle:hover { background: var(--border); }
+.topbar-breadcrumb { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.topbar-breadcrumb span { color: var(--slate); font-weight: 400; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.role-chip {
+  padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  text-transform: capitalize; cursor: pointer;
+}
+.topbar-date { font-size: 12px; color: var(--slate); }
+.notif-btn { background: var(--slate-light); border-radius: 7px; padding: 6px 7px; position: relative; color: var(--slate); }
+.notif-dot { width: 7px; height: 7px; background: var(--red); border-radius: 50%; position: absolute; top: 4px; right: 4px; border: 1.5px solid var(--white); }
+
+#content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ─── PAGE ANIMATIONS ────────────────────────────────────────────────────── */
+.page { animation: fadeUp .22s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ─── CARDS ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.card-header {
+  padding: 16px 20px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.card-body { padding: 18px 20px; }
+
+/* ─── KPI CARDS ──────────────────────────────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 14px; margin-bottom: 22px; }
+.kpi-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 16px 18px;
+  box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.kpi-label { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: .05em; }
+.kpi-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.kpi-value { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 4px; font-family: var(--font-display); }
+.kpi-sub { font-size: 11px; font-weight: 600; }
+
+/* ─── BUTTONS ────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  transition: all var(--transition); cursor: pointer; border: none;
+  white-space: nowrap;
+}
+.btn-sm { padding: 5px 11px; font-size: 12px; gap: 5px; border-radius: 7px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; gap: 4px; border-radius: 6px; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1447C0; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: #046040; }
+.btn-ghost { background: transparent; color: var(--slate); }
+.btn-ghost:hover { background: var(--slate-light); }
+.btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+.btn-outline:hover { background: var(--blue-light); }
+.btn-secondary { background: var(--slate-light); color: #334155; }
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #A11717; }
+.btn-pink { background: var(--pink); color: #fff; }
+.btn-pink:hover { background: #B11856; }
+
+/* ─── BADGES ─────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em;
+}
+
+/* ─── TABLES ─────────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  padding: 9px 14px; text-align: left; font-size: 10.5px; font-weight: 700;
+  color: var(--slate); text-transform: uppercase; letter-spacing: .05em;
+  background: #F8FAFC; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid #F1F5F9; transition: background var(--transition); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #FAFBFD; }
+tbody td { padding: 12px 14px; vertical-align: middle; }
+.td-pr { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.td-muted { color: var(--slate); }
+.td-actions { display: flex; gap: 6px; }
+.td-num { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ─── FORMS ──────────────────────────────────────────────────────────────── */
+.field { margin-bottom: 14px; }
+.field-label { display: block; font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.field-label .req { color: var(--red); margin-left: 2px; }
+.field-input, .field-select, .field-textarea {
+  width: 100%; padding: 8px 11px; border-radius: 8px; border: 1.5px solid var(--border);
+  font-size: 13px; color: var(--text); background: var(--white); outline: none;
+  font-family: var(--font); transition: border-color var(--transition);
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--blue); }
+.field-textarea { resize: vertical; min-height: 68px; }
+
+/* ─── MODAL ──────────────────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: fadeIn .15s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--white); border-radius: 14px; width: 100%;
+  max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+  animation: slideUp .18s ease;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.modal-sm { max-width: 480px; }
+.modal-md { max-width: 600px; }
+.modal-lg { max-width: 860px; }
+.modal-xl { max-width: 1100px; }
+.modal-header { padding: 18px 22px 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 17px; font-weight: 700; color: var(--text); font-family: var(--font-display); }
+.modal-close { background: var(--slate-light); border-radius: 7px; padding: 5px 6px; color: var(--slate); }
+.modal-close:hover { background: var(--border); }
+.modal-body { padding: 18px 22px 22px; }
+
+/* ─── TABS ───────────────────────────────────────────────────────────────── */
+.tabs { display: flex; gap: 3px; background: var(--slate-light); padding: 3px; border-radius: 9px; width: fit-content; margin-bottom: 18px; flex-wrap: wrap; }
+.tab { padding: 5px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--slate); cursor: pointer; border: none; background: transparent; transition: all var(--transition); }
+.tab.active { background: var(--white); color: var(--text); box-shadow: var(--shadow-sm); }
+
+/* ─── GRIDS ──────────────────────────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 14px; }
+
+/* ─── SECTION HEADER ─────────────────────────────────────────────────────── */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.page-title { font-size: 22px; font-weight: 800; color: var(--text); font-family: var(--font-display); }
+.page-sub { font-size: 13px; color: var(--slate); margin-top: 2px; }
+.page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ─── PROGRESS BAR ───────────────────────────────────────────────────────── */
+.progress-track { background: var(--border); border-radius: 99px; height: 7px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+
+/* ─── ALERT ──────────────────────────────────────────────────────────────── */
+.alert { padding: 11px 14px; border-radius: 9px; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.alert-success { background: var(--green-light); color: #065F46; border: 1px solid #A7F3D0; }
+.alert-info { background: var(--blue-light); color: #1E3A5F; border: 1px solid var(--blue-mid); }
+.alert-warning { background: var(--amber-light); color: #92400E; border: 1px solid #FCD34D; }
+.alert-danger { background: var(--red-light); color: #7F1D1D; border: 1px solid #FCA5A5; }
+
+/* ─── TOAST ──────────────────────────────────────────────────────────────── */
+#toast-root { position: fixed; top: 18px; right: 18px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 9px;
+  font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md);
+  display: flex; align-items: center; gap: 8px; min-width: 240px;
+  animation: slideInRight .25s ease;
+}
+.toast.success { background: var(--green); }
+.toast.error { background: var(--red); }
+.toast.warning { background: var(--amber); }
+@keyframes slideInRight { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+/* ─── LOGIN PAGE ─────────────────────────────────────────────────────────── */
+#auth-screen {
+  position: fixed; inset: 0; z-index: 999;
+  background: linear-gradient(135deg, #0D1B2A 0%, #1A2D5A 50%, #0D1B2A 100%);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  overflow-y: auto;
+}
+#auth-screen::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(108,43,217,.18) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(26,86,219,.18) 0%, transparent 40%);
+  pointer-events: none;
+}
+.auth-card {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px; width: 100%; max-width: 440px;
+  backdrop-filter: blur(16px); overflow: hidden;
+  position: relative; z-index: 1;
+}
+.auth-top {
+  padding: 32px 32px 22px; text-align: center;
+  background: linear-gradient(180deg, rgba(26,86,219,.2) 0%, transparent 100%);
+}
+.auth-logo { width: 56px; height: 56px; background: linear-gradient(135deg, #1A56DB, #6C2BD9); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px; color: #fff; font-weight: 800; font-family: var(--font-display); }
+.auth-title { font-family: var(--font-display); font-size: 28px; color: #F1F5F9; margin-bottom: 4px; font-weight: 700; }
+.auth-sub { font-size: 13px; color: #94A3B8; }
+.auth-body { padding: 22px 32px 32px; }
+.auth-body .field-label { color: #94A3B8; }
+.auth-body .field-input, .auth-body .field-select {
+  background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #F1F5F9;
+}
+.auth-body .field-input:focus, .auth-body .field-select:focus { border-color: var(--blue); }
+.auth-body .field-input::placeholder { color: #64748B; }
+.auth-btn {
+  width: 100%; padding: 12px; background: linear-gradient(135deg, #1A56DB, #6C2BD9); color: #fff;
+  border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+  transition: opacity var(--transition);
+}
+.auth-btn:hover { opacity: .9; }
+.auth-toggle { display: flex; background: rgba(255,255,255,.05); border-radius: 9px; padding: 3px; margin-bottom: 18px; }
+.auth-toggle-btn { flex: 1; padding: 8px 12px; background: transparent; border: none; color: #94A3B8; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 7px; transition: all var(--transition); }
+.auth-toggle-btn.active { background: rgba(26,86,219,.4); color: #F1F5F9; }
+.role-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.role-btn {
+  background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.1);
+  border-radius: 9px; padding: 10px 12px; color: #CBD5E1; font-size: 12px; font-weight: 600;
+  cursor: pointer; text-align: left; transition: all var(--transition);
+}
+.role-btn:hover { background: rgba(255,255,255,.08); }
+.role-btn.selected { background: rgba(26,86,219,.25); border-color: var(--blue); color: #F1F5F9; }
+.role-badge-preview { font-size: 10px; color: #64748B; font-weight: 500; margin-top: 2px; }
+.auth-switch { text-align: center; margin-top: 14px; font-size: 12px; color: #94A3B8; }
+.auth-switch a { color: #93C5FD; font-weight: 600; cursor: pointer; }
+
+/* ─── COMPARISON PAGE ────────────────────────────────────────────────────── */
+.compare-best { background: linear-gradient(135deg, rgba(5,122,85,.08), rgba(5,122,85,.02)) !important; border-left: 3px solid var(--green); }
+.compare-best td:first-child { position: relative; }
+.compare-best td:first-child::before { content: '★'; position: absolute; left: 2px; color: var(--green); font-weight: 800; }
+.compare-worst td { color: #94A3B8; }
+.score-bar { background: var(--slate-light); border-radius: 99px; height: 8px; overflow: hidden; width: 60px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.score-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #057A55, #34D399); }
+
+/* ─── ACTIVITY FEED ──────────────────────────────────────────────────────── */
+.activity-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #F1F5F9; }
+.activity-item:last-child { border-bottom: none; }
+.activity-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.activity-text { flex: 1; font-size: 12.5px; color: var(--text); line-height: 1.4; }
+.activity-time { font-size: 10.5px; color: #94A3B8; margin-top: 2px; }
+
+/* ─── DONUT / BAR CHARTS (vanilla SVG) ───────────────────────────────────── */
+.chart-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.chart-legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.chart-legend-item { display: flex; align-items: center; gap: 8px; }
+.chart-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* ─── MOBILE OVERLAY ─────────────────────────────────────────────────────── */
+#mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 150; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 240px; }
+  #sidebar { position: fixed; inset: 0 auto 0 0; transform: translateX(-100%); z-index: 200; width: var(--sidebar-w) !important; }
+  #sidebar.mobile-open { transform: translateX(0); }
+  #mobile-overlay.show { display: block; }
+  #content { padding: 16px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .page-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ════════════════════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-top">
+      <div class="auth-logo">Q</div>
+      <div class="auth-title">QuotoraX</div>
+      <div class="auth-sub">Vendor Quotation Comparison System</div>
+    </div>
+    <div class="auth-body">
+      <div class="auth-toggle">
+        <button class="auth-toggle-btn active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-toggle-btn" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input class="field-input" id="login-email" type="email" placeholder="you@company.com" value="admin@quotorax.com">
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <input class="field-input" id="login-password" type="password" placeholder="••••••••" value="admin123">
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Sign in to QuotoraX →</button>
+        <div class="auth-switch">Don't have an account? <a onclick="switchAuthTab('signup')">Create one</a></div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signup-form" style="display:none;">
+        <div class="field">
+          <label class="field-label">Full Name <span class="req">*</span></label>
+          <input class="field-input" id="signup-name" type="text" placeholder="Jane Doe">
+        </div>
+        <div class="field">
+          <label class="field-label">Email <span class="req">*</span></label>
+          <input class="field-input" id="signup-email" type="email" placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label class="field-label">Password <span class="req">*</span></label>
+          <input class="field-input" id="signup-password" type="password" placeholder="At least 6 characters">
+        </div>
+        <div class="field">
+          <label class="field-label">Choose your role</label>
+          <div class="role-btns">
+            <button class="role-btn selected" data-role="admin" onclick="selectRole(this)">⚙️ Admin<div class="role-badge-preview">Full control</div></button>
+            <button class="role-btn" data-role="manager" onclick="selectRole(this)">👔 Manager<div class="role-badge-preview">Manage quotes</div></button>
+            <button class="role-btn" data-role="analyst" onclick="selectRole(this)">📊 Analyst<div class="role-badge-preview">Compare & review</div></button>
+            <button class="role-btn" data-role="viewer" onclick="selectRole(this)">👁️ Viewer<div class="role-badge-preview">Read-only</div></button>
+          </div>
+        </div>
+        <button class="auth-btn" onclick="doSignup()">Create account →</button>
+        <div class="auth-switch">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
+      </div>
+
+      <p style="text-align:center;margin-top:18px;font-size:11px;color:#475569">🔒 Demo system — data is stored locally in your browser</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none;">
+  <div id="mobile-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">Q</div>
+      <div class="logo-text">
+        <div class="name">QuotoraX</div>
+        <div class="sub">Enterprise Edition</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-section">Catalog</div>
+      <div class="nav-item" data-page="companies" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
+        Companies
+      </div>
+      <div class="nav-item" data-page="vendors" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        Vendors
+      </div>
+      <div class="nav-item" data-page="products" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Products
+      </div>
+      <div class="nav-section">Quotations</div>
+      <div class="nav-item" data-page="quotations" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        Quotations
+      </div>
+      <div class="nav-item" data-page="compare" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Compare Quotations
+      </div>
+      <div class="nav-section">Admin</div>
+      <div class="nav-item" data-page="users" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        User Management
+      </div>
+      <div class="nav-item" data-page="activity" onclick="navigate(this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Activity Log
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar" style="background:#1A56DB;">AD</div>
+      <div class="user-info">
+        <div class="uname" id="user-name">Admin</div>
+        <div class="urole" id="user-role" style="color:#60A5FA;">Admin</div>
+      </div>
+      <svg onclick="doLogout()" width="14" height="14" fill="none" stroke="#64748B" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;cursor:pointer;" title="Sign out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-breadcrumb" id="breadcrumb">Dashboard</div>
+      <div class="topbar-right">
+        <div class="role-chip" id="role-chip" style="background:#DBEAFE;color:#1A56DB;" onclick="doLogout()">Admin ↩</div>
+        <div class="topbar-date" id="topbar-date"></div>
+        <button class="notif-btn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL + TOAST ROOTS ══════════════════════════════════════════════════ -->
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE & PERSISTENCE
+// ═══════════════════════════════════════════════════════════════════════════
+const LS_KEY = 'quotorax_db_v1';
+
+const ROLE_CONFIG = {
+  admin:   { label:'Admin',   color:'#7C3AED', bg:'#EDEBFE', chip:'#EDEBFE', chipTxt:'#6C2BD9' },
+  manager: { label:'Manager', color:'#1A56DB', bg:'#DBEAFE', chip:'#DBEAFE', chipTxt:'#1A56DB' },
+  analyst: { label:'Analyst', color:'#0694A2', bg:'#D5F5F6', chip:'#D5F5F6', chipTxt:'#0694A2' },
+  viewer:  { label:'Viewer',  color:'#64748B', bg:'#F1F5F9', chip:'#F1F5F9', chipTxt:'#475569' },
+};
+
+const STATUS_LABELS = {
+  pending:  ['Pending','#B45309','#FEF3C7'],
+  reviewed: ['Reviewed','#1A56DB','#DBEAFE'],
+  approved: ['Approved','#057A55','#DEF7EC'],
+  rejected: ['Rejected','#C81E1E','#FDE8E8'],
+  expired:  ['Expired','#64748B','#F1F5F9'],
+};
+
+// ─── SEED DATA ──────────────────────────────────────────────────────────────
+function seedData() {
+  const companies = [
+    { id:'C-001', name:'TechCorp Industries',      industry:'Technology',     city:'Bengaluru',  country:'India',   contact:'procurement@techcorp.in',   phone:'+91 80 4567 1200', created:'2025-09-12' },
+    { id:'C-002', name:'BuildRight Construction',  industry:'Construction',   city:'Mumbai',     country:'India',   contact:'orders@buildright.in',      phone:'+91 22 6789 4500', created:'2025-09-22' },
+    { id:'C-003', name:'MediCare Hospitals',       industry:'Healthcare',     city:'Delhi',      country:'India',   contact:'supplies@medicare.in',      phone:'+91 11 3456 7890', created:'2025-10-05' },
+    { id:'C-004', name:'AgriFresh Foods',          industry:'Food & Agri',    city:'Pune',       country:'India',   contact:'sourcing@agrifresh.in',     phone:'+91 20 2589 6700', created:'2025-10-18' },
+    { id:'C-005', name:'Velocity Logistics',       industry:'Logistics',      city:'Hyderabad',  country:'India',   contact:'buy@velocitylog.in',        phone:'+91 40 6677 8800', created:'2025-11-02' },
+    { id:'C-006', name:'EduSmart Schools',         industry:'Education',      city:'Chennai',    country:'India',   contact:'admin@edusmart.in',         phone:'+91 44 4422 1100', created:'2025-11-14' },
+    { id:'C-007', name:'GreenEnergy Solutions',    industry:'Energy',         city:'Ahmedabad',  country:'India',   contact:'procurement@greenes.in',    phone:'+91 79 6655 4433', created:'2025-12-01' },
+  ];
+
+  const vendors = [
+    { id:'V-001', name:'Ponda Supplies Pvt Ltd',     contact:'Rajesh Kumar',    email:'rajesh@pondasupplies.in',   phone:'+91 98765 43210', city:'Ponda',     state:'Goa',        category:'IT Hardware',     rating:4.6, since:'2024-03-15' },
+    { id:'V-002', name:'Mahnawada Traders',           contact:'Anita Sharma',    email:'anita@mahnawada.in',        phone:'+91 98220 11122', city:'Mahnawada', state:'Maharashtra',category:'Electrical',      rating:4.2, since:'2024-05-08' },
+    { id:'V-003', name:'Asnoti Industries',           contact:'Suresh Pillai',   email:'suresh@asnoti.in',          phone:'+91 99440 33344', city:'Asnoti',    state:'Karnataka',  category:'Construction',    rating:4.8, since:'2023-11-22' },
+    { id:'V-004', name:'Kaewar Enterprises',          contact:'Priya Menon',     email:'priya@kaewar.in',           phone:'+91 87654 32109', city:'Kaewar',    state:'Karnataka',  category:'Office Supplies', rating:3.9, since:'2024-08-30' },
+    { id:'V-005', name:'BlueOcean Tech Distributors', contact:'Vikram Joshi',    email:'vikram@blueocean.in',       phone:'+91 96321 78900', city:'Mumbai',    state:'Maharashtra',category:'IT Hardware',     rating:4.4, since:'2024-01-12' },
+    { id:'V-006', name:'NorthStar Medical Supply',    contact:'Dr Neha Gupta',   email:'neha@northstar.in',         phone:'+91 99887 66554', city:'Delhi',     state:'Delhi',      category:'Medical',         rating:4.7, since:'2023-09-18' },
+    { id:'V-007', name:'Sunrise Agro Trading',        contact:'Mahesh Patel',    email:'mahesh@sunriseagro.in',     phone:'+91 99250 44556', city:'Ahmedabad', state:'Gujarat',    category:'Agriculture',     rating:4.1, since:'2024-02-25' },
+    { id:'V-008', name:'PrimeCargo Logistics',        contact:'Ravi Kapoor',     email:'ravi@primecargo.in',        phone:'+91 98199 22113', city:'Gurgaon',   state:'Haryana',    category:'Logistics',       rating:4.3, since:'2024-06-14' },
+    { id:'V-009', name:'EcoWatt Power Systems',       contact:'Kavya Reddy',     email:'kavya@ecowatt.in',          phone:'+91 90080 11223', city:'Hyderabad', state:'Telangana',  category:'Energy',          rating:4.5, since:'2024-04-20' },
+    { id:'V-010', name:'ClassMate Stationery',        contact:'Manoj Iyer',      email:'manoj@classmate.in',        phone:'+91 98403 55667', city:'Chennai',   state:'Tamil Nadu', category:'Office Supplies', rating:4.0, since:'2024-07-11' },
+    { id:'V-011', name:'SteelEdge Manufacturing',     contact:'Aarti Desai',     email:'aarti@steeledge.in',        phone:'+91 98920 77889', city:'Pune',      state:'Maharashtra',category:'Construction',    rating:4.6, since:'2024-03-29' },
+    { id:'V-012', name:'NovaChem Industries',         contact:'Sanjay Verma',    email:'sanjay@novachem.in',        phone:'+91 97170 99001', city:'Vadodara',  state:'Gujarat',    category:'Chemicals',       rating:4.2, since:'2024-05-19' },
+  ];
+
+  const products = [
+    { id:'P-001', name:'Dell Latitude 5450 Laptop',           category:'IT Hardware',     unit:'pcs',  spec:'Intel i7, 16GB RAM, 512GB SSD' },
+    { id:'P-002', name:'HP LaserJet Pro M404 Printer',        category:'IT Hardware',     unit:'pcs',  spec:'Monochrome, 40 ppm, network' },
+    { id:'P-003', name:'Cisco Catalyst 9200 24-Port Switch',  category:'IT Hardware',     unit:'pcs',  spec:'24-port Gigabit PoE+' },
+    { id:'P-004', name:'TMT Steel Bars Fe-500D 12mm',          category:'Construction',    unit:'tonnes', spec:'IS 1786 grade, 12m length' },
+    { id:'P-005', name:'OPC Cement 53 Grade',                 category:'Construction',    unit:'bags', spec:'50kg bag, IS 12269' },
+    { id:'P-006', name:'Surgical Gloves Nitrile (Box)',       category:'Medical',         unit:'boxes', spec:'Powder-free, 100/box, medium' },
+    { id:'P-007', name:'Digital BP Monitor',                  category:'Medical',         unit:'pcs',  spec:'Upper-arm, USB charging' },
+    { id:'P-008', name:'A4 Copier Paper 75gsm',               category:'Office Supplies', unit:'reams', spec:'500 sheets, bright white' },
+    { id:'P-009', name:'Ergonomic Office Chair',              category:'Office Supplies', unit:'pcs',  spec:'Mesh back, lumbar support' },
+    { id:'P-010', name:'Solar Panel 540W Mono PERC',          category:'Energy',          unit:'pcs',  spec:'Bifacial, IEC certified' },
+    { id:'P-011', name:'Diesel Generator 125 kVA',            category:'Energy',          unit:'pcs',  spec:'Cummins, soundproof canopy' },
+    { id:'P-012', name:'LED Tube Light 18W',                  category:'Electrical',      unit:'pcs',  spec:'4ft, 6500K daylight, 2-yr warranty' },
+    { id:'P-013', name:'Refrigerated Truck (per day)',        category:'Logistics',       unit:'days', spec:'10-tonne, -18°C to +5°C' },
+    { id:'P-014', name:'Basmati Rice (Premium)',              category:'Agriculture',     unit:'tonnes', spec:'1121 long grain, aged 12 months' },
+    { id:'P-015', name:'Industrial Sulphuric Acid 98%',       category:'Chemicals',       unit:'litres', spec:'Tech grade, drum packaging' },
+  ];
+
+  // Quotations: multiple vendors quoting on the same product for the same company
+  // (so Compare Quotations has lots to show)
+  const today = new Date();
+  const ddd = (offset) => {
+    const d = new Date(today); d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0,10);
+  };
+  const quotations = [
+    // P-001 Dell laptop — 4 vendors quoting for TechCorp
+    { id:'Q-1001', companyId:'C-001', vendorId:'V-001', productId:'P-001', qty:25, unitPrice:78500, leadDays:7,  validUntil:ddd(20), status:'reviewed', notes:'Includes 3-yr onsite warranty', created:ddd(-5) },
+    { id:'Q-1002', companyId:'C-001', vendorId:'V-005', productId:'P-001', qty:25, unitPrice:81200, leadDays:5,  validUntil:ddd(25), status:'pending',  notes:'Bulk discount available beyond 50 units', created:ddd(-4) },
+    { id:'Q-1003', companyId:'C-001', vendorId:'V-004', productId:'P-001', qty:25, unitPrice:82900, leadDays:10, validUntil:ddd(15), status:'pending',  notes:'Standard 1-yr warranty', created:ddd(-3) },
+    { id:'Q-1004', companyId:'C-001', vendorId:'V-002', productId:'P-001', qty:25, unitPrice:76800, leadDays:14, validUntil:ddd(22), status:'approved', notes:'Refurbished units, certified', created:ddd(-2) },
+
+    // P-002 HP Printer — 3 vendors
+    { id:'Q-1005', companyId:'C-001', vendorId:'V-001', productId:'P-002', qty:10, unitPrice:24500, leadDays:6,  validUntil:ddd(18), status:'pending',  notes:'Toner included', created:ddd(-6) },
+    { id:'Q-1006', companyId:'C-001', vendorId:'V-005', productId:'P-002', qty:10, unitPrice:23800, leadDays:8,  validUntil:ddd(20), status:'reviewed', notes:'Free installation', created:ddd(-5) },
+    { id:'Q-1007', companyId:'C-006', vendorId:'V-004', productId:'P-002', qty:5,  unitPrice:25200, leadDays:7,  validUntil:ddd(14), status:'pending',  notes:'AMC available', created:ddd(-4) },
+
+    // P-003 Cisco Switch — 2 vendors
+    { id:'Q-1008', companyId:'C-001', vendorId:'V-005', productId:'P-003', qty:4,  unitPrice:189000,leadDays:12, validUntil:ddd(28), status:'pending',  notes:'SmartNet 1-yr included', created:ddd(-3) },
+    { id:'Q-1009', companyId:'C-001', vendorId:'V-001', productId:'P-003', qty:4,  unitPrice:195500,leadDays:9,  validUntil:ddd(21), status:'reviewed', notes:'Stock available', created:ddd(-2) },
+
+    // P-004 TMT Steel — 3 vendors for BuildRight
+    { id:'Q-1010', companyId:'C-002', vendorId:'V-003', productId:'P-004', qty:50, unitPrice:62000, leadDays:5,  validUntil:ddd(16), status:'approved', notes:'Delivery to site included', created:ddd(-7) },
+    { id:'Q-1011', companyId:'C-002', vendorId:'V-011', productId:'P-004', qty:50, unitPrice:63500, leadDays:4,  validUntil:ddd(20), status:'reviewed', notes:'Bulk pricing', created:ddd(-6) },
+    { id:'Q-1012', companyId:'C-002', vendorId:'V-002', productId:'P-004', qty:50, unitPrice:61400, leadDays:8,  validUntil:ddd(12), status:'pending',  notes:'Subject to market rate', created:ddd(-5) },
+
+    // P-005 Cement — 3 vendors
+    { id:'Q-1013', companyId:'C-002', vendorId:'V-003', productId:'P-005', qty:500,unitPrice:385,   leadDays:3,  validUntil:ddd(10), status:'approved', notes:'JK Cement', created:ddd(-8) },
+    { id:'Q-1014', companyId:'C-002', vendorId:'V-011', productId:'P-005', qty:500,unitPrice:395,   leadDays:2,  validUntil:ddd(15), status:'pending',  notes:'UltraTech', created:ddd(-7) },
+    { id:'Q-1015', companyId:'C-002', vendorId:'V-012', productId:'P-005', qty:500,unitPrice:378,   leadDays:5,  validUntil:ddd(11), status:'rejected', notes:'Local brand only', created:ddd(-6) },
+
+    // P-006 Surgical Gloves — 2 vendors for MediCare
+    { id:'Q-1016', companyId:'C-003', vendorId:'V-006', productId:'P-006', qty:200,unitPrice:480,   leadDays:4,  validUntil:ddd(18), status:'approved', notes:'FDA approved', created:ddd(-5) },
+    { id:'Q-1017', companyId:'C-003', vendorId:'V-004', productId:'P-006', qty:200,unitPrice:520,   leadDays:6,  validUntil:ddd(20), status:'pending',  notes:'Sample available', created:ddd(-4) },
+
+    // P-007 BP Monitor — 2 vendors
+    { id:'Q-1018', companyId:'C-003', vendorId:'V-006', productId:'P-007', qty:50, unitPrice:2850,  leadDays:7,  validUntil:ddd(22), status:'reviewed', notes:'Omron brand', created:ddd(-3) },
+    { id:'Q-1019', companyId:'C-003', vendorId:'V-005', productId:'P-007', qty:50, unitPrice:3100,  leadDays:5,  validUntil:ddd(19), status:'pending',  notes:'2-yr warranty', created:ddd(-2) },
+
+    // P-008 A4 Paper — 4 vendors!
+    { id:'Q-1020', companyId:'C-006', vendorId:'V-010', productId:'P-008', qty:200,unitPrice:285,   leadDays:3,  validUntil:ddd(14), status:'approved', notes:'JK paper', created:ddd(-6) },
+    { id:'Q-1021', companyId:'C-006', vendorId:'V-004', productId:'P-008', qty:200,unitPrice:298,   leadDays:4,  validUntil:ddd(16), status:'reviewed', notes:'Bilt brand', created:ddd(-5) },
+    { id:'Q-1022', companyId:'C-006', vendorId:'V-001', productId:'P-008', qty:200,unitPrice:275,   leadDays:6,  validUntil:ddd(12), status:'pending',  notes:'Bulk pricing', created:ddd(-4) },
+    { id:'Q-1023', companyId:'C-006', vendorId:'V-002', productId:'P-008', qty:200,unitPrice:310,   leadDays:5,  validUntil:ddd(18), status:'pending',  notes:'Premium grade', created:ddd(-3) },
+
+    // P-009 Office Chair — 3 vendors
+    { id:'Q-1024', companyId:'C-001', vendorId:'V-010', productId:'P-009', qty:30, unitPrice:8500,  leadDays:10, validUntil:ddd(25), status:'reviewed', notes:'Featherlite brand', created:ddd(-4) },
+    { id:'Q-1025', companyId:'C-001', vendorId:'V-004', productId:'P-009', qty:30, unitPrice:9200,  leadDays:8,  validUntil:ddd(20), status:'pending',  notes:'5-yr warranty', created:ddd(-3) },
+    { id:'Q-1026', companyId:'C-006', vendorId:'V-010', productId:'P-009', qty:50, unitPrice:8200,  leadDays:12, validUntil:ddd(22), status:'approved', notes:'School order discount', created:ddd(-2) },
+
+    // P-010 Solar Panel — 2 vendors
+    { id:'Q-1027', companyId:'C-007', vendorId:'V-009', productId:'P-010', qty:200,unitPrice:14500, leadDays:14, validUntil:ddd(30), status:'reviewed', notes:'Waaree brand', created:ddd(-9) },
+    { id:'Q-1028', companyId:'C-007', vendorId:'V-002', productId:'P-010', qty:200,unitPrice:15200, leadDays:18, validUntil:ddd(25), status:'pending',  notes:'Vikram brand', created:ddd(-8) },
+
+    // P-011 Generator — 2 vendors
+    { id:'Q-1029', companyId:'C-007', vendorId:'V-009', productId:'P-011', qty:2,  unitPrice:825000,leadDays:21, validUntil:ddd(35), status:'pending',  notes:'AMC 2 yrs', created:ddd(-4) },
+    { id:'Q-1030', companyId:'C-002', vendorId:'V-011', productId:'P-011', qty:1,  unitPrice:798000,leadDays:25, validUntil:ddd(28), status:'reviewed', notes:'Kirloskar', created:ddd(-3) },
+
+    // P-012 LED Tube — 3 vendors
+    { id:'Q-1031', companyId:'C-006', vendorId:'V-002', productId:'P-012', qty:500,unitPrice:265,   leadDays:5,  validUntil:ddd(17), status:'approved', notes:'Philips', created:ddd(-5) },
+    { id:'Q-1032', companyId:'C-006', vendorId:'V-001', productId:'P-012', qty:500,unitPrice:248,   leadDays:7,  validUntil:ddd(15), status:'pending',  notes:'Crompton', created:ddd(-4) },
+    { id:'Q-1033', companyId:'C-001', vendorId:'V-002', productId:'P-012', qty:300,unitPrice:255,   leadDays:6,  validUntil:ddd(16), status:'reviewed', notes:'Wipro brand', created:ddd(-3) },
+
+    // P-013 Refrigerated Truck — 2 vendors for AgriFresh
+    { id:'Q-1034', companyId:'C-004', vendorId:'V-008', productId:'P-013', qty:30, unitPrice:18500, leadDays:2,  validUntil:ddd(10), status:'approved', notes:'Daily basis, fuel separate', created:ddd(-6) },
+    { id:'Q-1035', companyId:'C-005', vendorId:'V-008', productId:'P-013', qty:60, unitPrice:17800, leadDays:1,  validUntil:ddd(12), status:'reviewed', notes:'Monthly commitment', created:ddd(-4) },
+
+    // P-014 Basmati Rice — 2 vendors
+    { id:'Q-1036', companyId:'C-004', vendorId:'V-007', productId:'P-014', qty:25, unitPrice:96000, leadDays:7,  validUntil:ddd(20), status:'reviewed', notes:'Aged 12 months', created:ddd(-5) },
+    { id:'Q-1037', companyId:'C-004', vendorId:'V-003', productId:'P-014', qty:25, unitPrice:98500, leadDays:6,  validUntil:ddd(18), status:'pending',  notes:'Aged 18 months', created:ddd(-4) },
+
+    // P-015 Sulphuric Acid — expired example
+    { id:'Q-1038', companyId:'C-007', vendorId:'V-012', productId:'P-015', qty:5000,unitPrice:42,    leadDays:10, validUntil:ddd(-5),status:'expired',  notes:'Drum delivery', created:ddd(-30) },
+  ];
+
+  const users = [
+    { id:'U-001', name:'Admin User',     email:'admin@quotorax.com',     password:'admin123',   role:'admin',   status:'active', joined:'2025-08-01' },
+    { id:'U-002', name:'Sarah Williams', email:'sarah@quotorax.com',     password:'sarah123',   role:'manager', status:'active', joined:'2025-09-10' },
+    { id:'U-003', name:'Arjun Krishnan', email:'arjun@quotorax.com',     password:'arjun123',   role:'analyst', status:'active', joined:'2025-10-22' },
+    { id:'U-004', name:'Maya Patel',     email:'maya@quotorax.com',      password:'maya123',    role:'analyst', status:'active', joined:'2025-11-05' },
+    { id:'U-005', name:'Rohit Verma',    email:'rohit@quotorax.com',     password:'rohit123',   role:'manager', status:'active', joined:'2025-12-15' },
+    { id:'U-006', name:'Demo Viewer',    email:'viewer@quotorax.com',    password:'viewer123',  role:'viewer',  status:'inactive', joined:'2026-01-08' },
+  ];
+
+  // Activity log — seeded
+  const activities = [
+    { id:'A-1', type:'approve',  text:'Approved quotation Q-1010 from Asnoti Industries (₹62,000/tonne for TMT Steel)', actor:'Sarah Williams', time:ddd(-1)+' 14:32' },
+    { id:'A-2', type:'create',   text:'Created new quotation Q-1037 for Basmati Rice (Asnoti Industries)', actor:'Maya Patel', time:ddd(-1)+' 11:15' },
+    { id:'A-3', type:'compare',  text:'Compared 4 vendor quotations for Dell Latitude 5450 (TechCorp)', actor:'Arjun Krishnan', time:ddd(-1)+' 09:48' },
+    { id:'A-4', type:'reject',   text:'Rejected quotation Q-1015 — price 2% above market for OPC Cement', actor:'Sarah Williams', time:ddd(-2)+' 16:22' },
+    { id:'A-5', type:'add-vendor', text:'Added new vendor: EcoWatt Power Systems (Energy category)', actor:'Admin User', time:ddd(-2)+' 13:05' },
+    { id:'A-6', type:'add-company', text:'Onboarded new company: GreenEnergy Solutions', actor:'Admin User', time:ddd(-3)+' 10:11' },
+    { id:'A-7', type:'create',   text:'New RFQ raised for Cisco Catalyst Switch (4 units)', actor:'Rohit Verma', time:ddd(-3)+' 09:30' },
+    { id:'A-8', type:'login',    text:'Sarah Williams signed in', actor:'Sarah Williams', time:ddd(-3)+' 08:55' },
+    { id:'A-9', type:'approve',  text:'Approved 3 quotations in bulk for BuildRight Construction', actor:'Sarah Williams', time:ddd(-4)+' 17:40' },
+    { id:'A-10', type:'add-product', text:'Added new product: Diesel Generator 125 kVA to catalog', actor:'Admin User', time:ddd(-5)+' 14:20' },
+  ];
+
+  return { companies, vendors, products, quotations, users, activities };
+}
+
+// ─── API CLIENT (replaces localStorage with real backend) ──────────────────
+let DB = { companies: [], vendors: [], products: [], quotations: [], users: [], activities: [] };
+let SESSION = null; // { userId, role, name, token }
+const TOKEN_KEY = 'quotorax_token';
+
+async function api(method, path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch('/api' + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch(e) {}
+  if (!res.ok) {
+    const msg = (data && data.error) || `${res.status} ${res.statusText}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+// Loads everything into the in-memory DB so render functions can stay synchronous.
+async function loadDB() {
+  try {
+    const [companies, vendors, products, quotations, users, activities] = await Promise.all([
+      api('GET', '/companies'),
+      api('GET', '/vendors'),
+      api('GET', '/products'),
+      api('GET', '/quotations'),
+      api('GET', '/users'),
+      api('GET', '/activities'),
+    ]);
+    DB = { companies, vendors, products, quotations, users, activities };
+  } catch (e) {
+    console.error('loadDB error:', e.message);
+    toast('Failed to load data: ' + e.message, 'error');
+  }
+}
+// saveDB is now a no-op — every mutation goes through the API.
+function saveDB() { /* no-op: server is source of truth */ }
+// resetDB removed — to reset, re-run `npm run seed` on the server.
+async function resetDB() {
+  toast('To reset data, run: npm run seed on the server', 'warning');
+}
+// logActivity is now a no-op on the client — server logs every action automatically.
+function logActivity() { /* server handles this */ }
+
+// After any mutation, pull fresh activity log so the dashboard / activity page is current.
+async function refreshActivities() {
+  try { DB.activities = await api('GET', '/activities'); } catch(e) {}
+}
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+const $ = (sel) => document.querySelector(sel);
+const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const initials = (name) => name.split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();
+function nextId(prefix, arr) {
+  let max = 0;
+  arr.forEach(x => {
+    const m = (x.id || '').match(/(\d+)$/);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return `${prefix}${String(max+1).padStart(prefix.includes('-')?3:4, '0')}`;
+}
+function nowStamp() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2,'0');
+  return `${d.toISOString().slice(0,10)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+// (logActivity is defined above as a no-op — server handles activity logging)
+function badge(status) {
+  const [label,color,bg] = STATUS_LABELS[status] || [status,'#64748B','#F1F5F9'];
+  return `<span class="badge" style="color:${color};background:${bg};">${label}</span>`;
+}
+function roleBadge(role) {
+  const cfg = ROLE_CONFIG[role] || ROLE_CONFIG.viewer;
+  return `<span class="badge" style="color:${cfg.chipTxt};background:${cfg.chip};">${cfg.label}</span>`;
+}
+function statusDot(active) {
+  return `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:${active?'var(--green)':'#94A3B8'};">
+    <span style="width:7px;height:7px;border-radius:50%;background:${active?'var(--green)':'#CBD5E1'};display:inline-block;"></span>
+    ${active?'Active':'Inactive'}
+  </span>`;
+}
+
+// ─── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, kind='') {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = `<span>${kind==='success'?'✓':kind==='error'?'⚠':kind==='warning'?'!':'•'}</span> ${msg}`;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(20px)'; el.style.transition='all .25s'; }, 2400);
+  setTimeout(()=>el.remove(), 2700);
+}
+
+// ─── AUTH ───────────────────────────────────────────────────────────────────
+let selectedSignupRole = 'admin';
+function selectRole(el) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSignupRole = el.dataset.role;
+}
+function switchAuthTab(which) {
+  document.getElementById('tab-login').classList.toggle('active', which==='login');
+  document.getElementById('tab-signup').classList.toggle('active', which==='signup');
+  document.getElementById('login-form').style.display = which==='login' ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = which==='signup' ? 'block' : 'none';
+}
+async function doLogin() {
+  const email = ($('#login-email').value || '').trim().toLowerCase();
+  const pw = $('#login-password').value || '';
+  if (!email || !pw) { toast('Enter email and password', 'error'); return; }
+  try {
+    const { token, user } = await api('POST', '/auth/login', { email, password: pw });
+    localStorage.setItem(TOKEN_KEY, token);
+    SESSION = { userId: user.id, role: user.role, name: user.name, token };
+    await enterApp();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+async function doSignup() {
+  const name = ($('#signup-name').value || '').trim();
+  const email = ($('#signup-email').value || '').trim().toLowerCase();
+  const pw = $('#signup-password').value || '';
+  if (!name || !email || !pw) { toast('Please fill all fields', 'error'); return; }
+  if (pw.length < 6) { toast('Password must be at least 6 characters', 'error'); return; }
+  try {
+    const { token, user } = await api('POST', '/auth/signup', {
+      name, email, password: pw, role: selectedSignupRole,
+    });
+    localStorage.setItem(TOKEN_KEY, token);
+    SESSION = { userId: user.id, role: user.role, name: user.name, token };
+    toast('Account created — welcome!', 'success');
+    await enterApp();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+async function enterApp() {
+  const cfg = ROLE_CONFIG[SESSION.role] || ROLE_CONFIG.viewer;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-avatar').textContent = initials(SESSION.name);
+  document.getElementById('user-avatar').style.background = cfg.color;
+  document.getElementById('user-name').textContent = SESSION.name;
+  document.getElementById('user-role').textContent = cfg.label;
+  document.getElementById('user-role').style.color = cfg.color;
+  document.getElementById('role-chip').textContent = cfg.label + ' ↩';
+  document.getElementById('role-chip').style.background = cfg.chip;
+  document.getElementById('role-chip').style.color = cfg.chipTxt;
+  document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  await loadDB();
+  navigate(document.querySelector('[data-page="dashboard"]'));
+}
+function doLogout() {
+  SESSION = null;
+  localStorage.removeItem(TOKEN_KEY);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ─── SIDEBAR / NAV ──────────────────────────────────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth < 768) {
+    sb.classList.toggle('mobile-open');
+    document.getElementById('mobile-overlay').classList.toggle('show');
+  } else {
+    sb.classList.toggle('collapsed');
+  }
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobile-overlay').classList.remove('show');
+}
+
+function navigate(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const page = el ? el.dataset.page : 'dashboard';
+  const titles = {
+    dashboard:'Dashboard', companies:'Companies', vendors:'Vendors', products:'Products',
+    quotations:'Quotations', compare:'Compare Quotations',
+    users:'User Management', activity:'Activity Log',
+  };
+  document.getElementById('breadcrumb').textContent = titles[page] || page;
+  const pages = {
+    dashboard: renderDashboard, companies: renderCompanies, vendors: renderVendors,
+    products: renderProducts, quotations: renderQuotations, compare: renderCompare,
+    users: renderUsers, activity: renderActivity,
+  };
+  if (pages[page]) document.getElementById('content').innerHTML = `<div class="page">${pages[page]()}</div>`;
+  if (window.innerWidth < 768) closeSidebar();
+}
+
+// ─── MODAL ──────────────────────────────────────────────────────────────────
+function showModal(title, bodyHTML, size='modal-md') {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event,this)">
+      <div class="modal ${size}">
+        <div class="modal-header">
+          <div class="modal-title">${title}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">${bodyHTML}</div>
+      </div>
+    </div>`;
+}
+function closeModal(e, overlay) {
+  if (e && overlay && e.target !== overlay) return;
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const totalQ = DB.quotations.length;
+  const pending = DB.quotations.filter(q=>q.status==='pending').length;
+  const approved = DB.quotations.filter(q=>q.status==='approved').length;
+  const totalValue = DB.quotations
+    .filter(q=>q.status==='approved')
+    .reduce((s,q)=>s + (q.qty * q.unitPrice), 0);
+
+  // Vendor distribution
+  const byVendor = {};
+  DB.quotations.forEach(q => {
+    byVendor[q.vendorId] = (byVendor[q.vendorId] || 0) + 1;
+  });
+  const topVendors = Object.entries(byVendor)
+    .sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([vid, count]) => {
+      const v = DB.vendors.find(x=>x.id===vid);
+      return { name: v ? v.name : vid, count };
+    });
+
+  // Quotes by status (for bar chart)
+  const statuses = ['pending','reviewed','approved','rejected','expired'];
+  const statusCounts = statuses.map(s => DB.quotations.filter(q=>q.status===s).length);
+  const maxBar = Math.max(...statusCounts, 1);
+
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Welcome back, ${SESSION.name.split(' ')[0]} 👋</div>
+      <div class="page-sub">Here's an overview of your vendor quotation system.</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="resetDB()">↻ Reset demo data</button>
+      <button class="btn btn-primary" onclick="openNewQuotation()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Quotation
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card" style="margin-bottom:22px;">
+    <div class="card-body">
+      <div style="font-size:13px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">Quick Actions</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openNewVendor()">+ Add Vendor</button>
+        <button class="btn btn-primary" onclick="openNewCompany()">+ Add Company</button>
+        <button class="btn btn-primary" onclick="openNewProduct()">+ Add Product</button>
+        <button class="btn btn-primary" onclick="openNewQuotation()">+ Add Quotation</button>
+        <button class="btn btn-pink" onclick="navigate(document.querySelector('[data-page=compare]'))">⇄ Compare Quotations</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    ${kpiCard('Total Companies', DB.companies.length, '#1A56DB', '#DBEAFE', '🏢', 'View all →', 'companies')}
+    ${kpiCard('Total Vendors',   DB.vendors.length,   '#0694A2', '#D5F5F6', '👥', 'View all →', 'vendors')}
+    ${kpiCard('Total Products',  DB.products.length,  '#6C2BD9', '#EDEBFE', '📦', 'View all →', 'products')}
+    ${kpiCard('Total Quotations', totalQ,             '#057A55', '#DEF7EC', '📄', 'View all →', 'quotations')}
+    ${kpiCard('Pending Review',  pending,             '#B45309', '#FEF3C7', '⏳', 'Needs action', 'quotations')}
+    ${kpiCard('Approved Value',  fmtINR(Math.round(totalValue/1000)) + 'k', '#D61F69', '#FCE7F3', '💰', `${approved} approved`, 'quotations')}
+  </div>
+
+  <!-- Charts Row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Quotations by Status</div>
+      </div>
+      <div class="card-body">
+        <svg viewBox="0 0 500 220" style="width:100%;height:auto;">
+          ${statuses.map((s,i)=>{
+            const [label,color,bg] = STATUS_LABELS[s];
+            const h = (statusCounts[i] / maxBar) * 160;
+            const x = 30 + i * 92;
+            const y = 180 - h;
+            return `
+              <rect x="${x}" y="${y}" width="60" height="${h}" rx="6" fill="${color}" opacity="0.9"/>
+              <text x="${x+30}" y="${y-8}" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="14" font-weight="700" fill="${color}">${statusCounts[i]}</text>
+              <text x="${x+30}" y="200" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="#64748B">${label}</text>
+            `;
+          }).join('')}
+          <line x1="20" y1="180" x2="490" y2="180" stroke="#E2E8F0" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Top Vendors by Quote Volume</div>
+      </div>
+      <div class="card-body">
+        ${donutChart(topVendors)}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity + Recent Quotations -->
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Quotations</div>
+        <button class="btn btn-ghost btn-sm" onclick="navigate(document.querySelector('[data-page=quotations]'))">View all →</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quote #</th><th>Product</th><th>Vendor</th><th>Company</th><th class="td-num" style="text-align:right;">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            ${DB.quotations.slice(0,6).map(q=>{
+              const v = DB.vendors.find(x=>x.id===q.vendorId);
+              const c = DB.companies.find(x=>x.id===q.companyId);
+              const p = DB.products.find(x=>x.id===q.productId);
+              return `<tr style="cursor:pointer;" onclick="viewQuotation('${q.id}')">
+                <td class="td-pr">${q.id}</td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p?p.name:'—'}</td>
+                <td class="td-muted">${v?v.name:'—'}</td>
+                <td class="td-muted">${c?c.name:'—'}</td>
+                <td class="td-num" style="text-align:right;">${fmtINR(q.qty * q.unitPrice)}</td>
+                <td>${badge(q.status)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="padding:18px 20px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">Recent Activity</div>
+      ${DB.activities.slice(0,7).map(a=>activityRow(a)).join('')}
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center;" onclick="navigate(document.querySelector('[data-page=activity]'))">View full log →</button>
+    </div>
+  </div>`;
+}
+
+function kpiCard(label, value, color, bg, icon, sub, page) {
+  return `<div class="kpi-card" onclick="navigate(document.querySelector('[data-page=${page}]'))">
+    <div class="kpi-top">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-icon" style="background:${bg};">${icon}</div>
+    </div>
+    <div class="kpi-value">${value}</div>
+    <div class="kpi-sub" style="color:${color};">${sub}</div>
+  </div>`;
+}
+
+const ACTIVITY_ICONS = {
+  approve:    ['✓','#DEF7EC','#057A55'],
+  reject:     ['✕','#FDE8E8','#C81E1E'],
+  create:     ['+','#DBEAFE','#1A56DB'],
+  compare:    ['⇄','#FCE7F3','#D61F69'],
+  'add-vendor':['👥','#D5F5F6','#0694A2'],
+  'add-company':['🏢','#EDEBFE','#6C2BD9'],
+  'add-product':['📦','#FEF3C7','#B45309'],
+  login:      ['→','#F1F5F9','#64748B'],
+  signup:     ['★','#DEF7EC','#057A55'],
+  edit:       ['✎','#FEF3C7','#B45309'],
+  delete:     ['✕','#FDE8E8','#C81E1E'],
+};
+function activityRow(a) {
+  const [icon, bg, color] = ACTIVITY_ICONS[a.type] || ['•','#F1F5F9','#64748B'];
+  return `<div class="activity-item">
+    <div class="activity-icon" style="background:${bg};color:${color};">${icon}</div>
+    <div class="activity-text">
+      ${a.text}
+      <div class="activity-time">${a.actor} · ${a.time}</div>
+    </div>
+  </div>`;
+}
+
+function donutChart(items) {
+  if (!items.length) return '<div style="color:var(--slate);font-size:13px;padding:20px 0;text-align:center;">No data yet</div>';
+  const colors = ['#1A56DB','#D61F69','#057A55','#B45309','#6C2BD9','#0694A2'];
+  const total = items.reduce((s,x)=>s+x.count, 0);
+  const cx = 90, cy = 90, r = 70, ir = 42;
+  let cum = 0;
+  const arcs = items.map((it, idx) => {
+    const start = (cum / total) * Math.PI * 2 - Math.PI/2;
+    cum += it.count;
+    const end = (cum / total) * Math.PI * 2 - Math.PI/2;
+    const large = (end - start) > Math.PI ? 1 : 0;
+    const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
+    const x2 = cx + r * Math.cos(end),   y2 = cy + r * Math.sin(end);
+    const x3 = cx + ir * Math.cos(end),  y3 = cy + ir * Math.sin(end);
+    const x4 = cx + ir * Math.cos(start),y4 = cy + ir * Math.sin(start);
+    return `<path d="M${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} L${x3} ${y3} A${ir} ${ir} 0 ${large} 0 ${x4} ${y4} Z" fill="${colors[idx % colors.length]}"/>`;
+  }).join('');
+  const legend = items.map((it, idx) => `
+    <div class="chart-legend-item">
+      <span class="chart-legend-dot" style="background:${colors[idx % colors.length]};"></span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</span>
+      <span style="font-weight:700;color:var(--text);">${it.count}</span>
+    </div>`).join('');
+  return `<div class="chart-wrap">
+    <svg viewBox="0 0 180 180" width="180" height="180">
+      ${arcs}
+      <text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="Fraunces" font-size="22" font-weight="700" fill="#0F172A">${total}</text>
+      <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10" font-weight="600" fill="#64748B">QUOTES</text>
+    </svg>
+    <div class="chart-legend" style="flex:1;min-width:160px;">${legend}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPANIES
+// ═══════════════════════════════════════════════════════════════════════════
+let companySearch = '';
+function renderCompanies() {
+  const filtered = DB.companies.filter(c =>
+    !companySearch || c.name.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.industry.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.city.toLowerCase().includes(companySearch.toLowerCase())
+  );
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Companies</div>
+      <div class="page-sub">${DB.companies.length} registered companies</div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewCompany()">+ Add Company</button>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body" style="padding:12px 16px;">
+      <input class="field-input" placeholder="Search by name, industry, city…" oninput="companySearch=this.value; refreshTable('companies-table', companiesTableHTML)" value="${companySearch}">
+    </div>
+  </div>
+  <div class="card">
+    <div id="companies-table">${companiesTableHTML(filtered)}</div>
+  </div>`;
+}
+function companiesTableHTML(rows) {
+  rows = rows || DB.companies.filter(c =>
+    !companySearch || c.name.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.industry.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.city.toLowerCase().includes(companySearch.toLowerCase())
+  );
+  if (!rows.length) return `<div style="padding:30px;text-align:center;color:var(--slate);">No companies match your search.</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Company ID</th><th>Name</th><th>Industry</th><th>Location</th><th>Contact</th><th>Quotations</th><th></th></tr></thead>
+    <tbody>
+      ${rows.map(c => {
+        const qCount = DB.quotations.filter(q=>q.companyId===c.id).length;
+        return `<tr>
+          <td class="td-pr">${c.id}</td>
+          <td style="font-weight:600;">${c.name}</td>
+          <td class="td-muted">${c.industry}</td>
+          <td class="td-muted">${c.city}, ${c.country}</td>
+          <td class="td-muted" style="font-size:12px;">${c.contact}<br><span style="color:#94A3B8;">${c.phone}</span></td>
+          <td class="td-num">${qCount}</td>
+          <td class="td-actions">
+            <button class="btn btn-ghost btn-xs" onclick="openEditCompany('${c.id}')">Edit</button>
+            <button class="btn btn-ghost btn-xs" style="color:var(--red);" onclick="deleteCompany('${c.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+function refreshTable(id, fn) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = fn();
+}
+
+function openNewCompany() {
+  showModal('Add Company', companyForm(), 'modal-md');
+}
+function openEditCompany(id) {
+  const c = DB.companies.find(x=>x.id===id);
+  if (!c) return;
+  showModal('Edit Company', companyForm(c), 'modal-md');
+}
+function companyForm(c) {
+  c = c || { id:'', name:'', industry:'Technology', city:'', country:'India', contact:'', phone:'' };
+  return `
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Company Name <span class="req">*</span></label><input class="field-input" id="cf-name" value="${c.name}" placeholder="e.g. Acme Corp"></div>
+      <div class="field"><label class="field-label">Industry</label>
+        <select class="field-select" id="cf-industry">
+          ${['Technology','Construction','Healthcare','Food & Agri','Logistics','Education','Energy','Manufacturing','Retail','Other'].map(i=>`<option ${i===c.industry?'selected':''}>${i}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">City</label><input class="field-input" id="cf-city" value="${c.city}" placeholder="Bengaluru"></div>
+      <div class="field"><label class="field-label">Country</label><input class="field-input" id="cf-country" value="${c.country}" placeholder="India"></div>
+      <div class="field"><label class="field-label">Contact Email <span class="req">*</span></label><input class="field-input" id="cf-contact" value="${c.contact}" placeholder="contact@example.com"></div>
+      <div class="field"><label class="field-label">Phone</label><input class="field-input" id="cf-phone" value="${c.phone}" placeholder="+91 …"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany('${c.id || ''}')">${c.id ? 'Save Changes' : 'Add Company'}</button>
+    </div>
+  `;
+}
+async function saveCompany(id) {
+  const name = $('#cf-name').value.trim();
+  const contact = $('#cf-contact').value.trim();
+  if (!name || !contact) { toast('Name and contact email are required', 'error'); return; }
+  const data = {
+    name,
+    industry: $('#cf-industry').value,
+    city: $('#cf-city').value.trim() || '—',
+    country: $('#cf-country').value.trim() || '—',
+    contact,
+    phone: $('#cf-phone').value.trim() || '—',
+  };
+  try {
+    if (id) {
+      const updated = await api('PUT', '/companies/' + id, data);
+      const i = DB.companies.findIndex(c => c.id === id);
+      if (i >= 0) DB.companies[i] = updated;
+      toast('Company updated', 'success');
+    } else {
+      const created = await api('POST', '/companies', data);
+      DB.companies.unshift(created);
+      toast('Company added', 'success');
+    }
+    await refreshActivities();
+    closeModal();
+    navigate(document.querySelector('[data-page="companies"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteCompany(id) {
+  const c = DB.companies.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Delete ${c.name}?`)) return;
+  try {
+    await api('DELETE', '/companies/' + id);
+    DB.companies = DB.companies.filter(x => x.id !== id);
+    await refreshActivities();
+    toast('Company deleted', 'success');
+    navigate(document.querySelector('[data-page="companies"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VENDORS
+// ═══════════════════════════════════════════════════════════════════════════
+let vendorSearch = '';
+let vendorCatFilter = 'all';
+function renderVendors() {
+  const cats = ['all', ...new Set(DB.vendors.map(v=>v.category))];
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Vendors</div>
+      <div class="page-sub">${DB.vendors.length} active vendors in directory</div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewVendor()">+ Add Vendor</button>
+  </div>
+  <div class="tabs">
+    ${cats.map(c=>`<button class="tab${vendorCatFilter===c?' active':''}" onclick="vendorCatFilter='${c}'; navigate(document.querySelector('[data-page=vendors]'))">${c==='all'?'All':c}</button>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body" style="padding:12px 16px;">
+      <input class="field-input" placeholder="Search by name, contact, city…" oninput="vendorSearch=this.value; refreshTable('vendors-table', vendorsTableHTML)" value="${vendorSearch}">
+    </div>
+  </div>
+  <div class="card">
+    <div id="vendors-table">${vendorsTableHTML()}</div>
+  </div>`;
+}
+function vendorsTableHTML() {
+  let rows = DB.vendors;
+  if (vendorCatFilter !== 'all') rows = rows.filter(v=>v.category===vendorCatFilter);
+  if (vendorSearch) {
+    const q = vendorSearch.toLowerCase();
+    rows = rows.filter(v => v.name.toLowerCase().includes(q) || v.contact.toLowerCase().includes(q) || v.city.toLowerCase().includes(q));
+  }
+  if (!rows.length) return `<div style="padding:30px;text-align:center;color:var(--slate);">No vendors found.</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Vendor ID</th><th>Name</th><th>Contact</th><th>Category</th><th>Location</th><th>Rating</th><th>Quotes</th><th></th></tr></thead>
+    <tbody>
+      ${rows.map(v => {
+        const qCount = DB.quotations.filter(q=>q.vendorId===v.id).length;
+        return `<tr>
+          <td class="td-pr">${v.id}</td>
+          <td style="font-weight:600;">${v.name}</td>
+          <td class="td-muted" style="font-size:12px;">${v.contact}<br><span style="color:#94A3B8;">${v.email}</span></td>
+          <td><span class="badge" style="background:var(--slate-light);color:#334155;">${v.category}</span></td>
+          <td class="td-muted">${v.city}, ${v.state}</td>
+          <td><span style="font-weight:700;color:var(--amber);">★ ${v.rating.toFixed(1)}</span></td>
+          <td class="td-num">${qCount}</td>
+          <td class="td-actions">
+            <button class="btn btn-ghost btn-xs" onclick="openEditVendor('${v.id}')">Edit</button>
+            <button class="btn btn-ghost btn-xs" style="color:var(--red);" onclick="deleteVendor('${v.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+function openNewVendor() { showModal('Add Vendor', vendorForm(), 'modal-md'); }
+function openEditVendor(id) {
+  const v = DB.vendors.find(x=>x.id===id);
+  if (v) showModal('Edit Vendor', vendorForm(v), 'modal-md');
+}
+function vendorForm(v) {
+  v = v || { id:'', name:'', contact:'', email:'', phone:'', city:'', state:'', category:'IT Hardware', rating:4.0 };
+  return `
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Vendor Name <span class="req">*</span></label><input class="field-input" id="vf-name" value="${v.name}"></div>
+      <div class="field"><label class="field-label">Contact Person <span class="req">*</span></label><input class="field-input" id="vf-contact" value="${v.contact}"></div>
+      <div class="field"><label class="field-label">Email <span class="req">*</span></label><input class="field-input" id="vf-email" type="email" value="${v.email}"></div>
+      <div class="field"><label class="field-label">Phone</label><input class="field-input" id="vf-phone" value="${v.phone}"></div>
+      <div class="field"><label class="field-label">City</label><input class="field-input" id="vf-city" value="${v.city}"></div>
+      <div class="field"><label class="field-label">State</label><input class="field-input" id="vf-state" value="${v.state}"></div>
+      <div class="field"><label class="field-label">Category</label>
+        <select class="field-select" id="vf-category">
+          ${['IT Hardware','Electrical','Construction','Office Supplies','Medical','Agriculture','Logistics','Energy','Chemicals','Other'].map(c=>`<option ${c===v.category?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Rating (1–5)</label><input class="field-input" id="vf-rating" type="number" min="1" max="5" step="0.1" value="${v.rating}"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVendor('${v.id || ''}')">${v.id ? 'Save Changes' : 'Add Vendor'}</button>
+    </div>`;
+}
+async function saveVendor(id) {
+  const name = $('#vf-name').value.trim();
+  const contact = $('#vf-contact').value.trim();
+  const email = $('#vf-email').value.trim();
+  if (!name || !contact || !email) { toast('Name, contact, and email are required', 'error'); return; }
+  const data = {
+    name, contact, email,
+    phone: $('#vf-phone').value.trim() || '—',
+    city: $('#vf-city').value.trim() || '—',
+    state: $('#vf-state').value.trim() || '—',
+    category: $('#vf-category').value,
+    rating: Math.max(1, Math.min(5, parseFloat($('#vf-rating').value) || 4.0)),
+  };
+  try {
+    if (id) {
+      const updated = await api('PUT', '/vendors/' + id, data);
+      const i = DB.vendors.findIndex(v => v.id === id);
+      if (i >= 0) DB.vendors[i] = updated;
+      toast('Vendor updated', 'success');
+    } else {
+      const created = await api('POST', '/vendors', data);
+      DB.vendors.unshift(created);
+      toast('Vendor added', 'success');
+    }
+    await refreshActivities();
+    closeModal();
+    navigate(document.querySelector('[data-page="vendors"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteVendor(id) {
+  const v = DB.vendors.find(x => x.id === id);
+  if (!v) return;
+  if (!confirm(`Delete ${v.name}?`)) return;
+  try {
+    await api('DELETE', '/vendors/' + id);
+    DB.vendors = DB.vendors.filter(x => x.id !== id);
+    await refreshActivities();
+    toast('Vendor deleted', 'success');
+    navigate(document.querySelector('[data-page="vendors"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════════════════════════════════════════
+let productSearch = '';
+function renderProducts() {
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Products</div>
+      <div class="page-sub">${DB.products.length} products in catalog</div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewProduct()">+ Add Product</button>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body" style="padding:12px 16px;">
+      <input class="field-input" placeholder="Search products…" oninput="productSearch=this.value; refreshTable('products-table', productsTableHTML)" value="${productSearch}">
+    </div>
+  </div>
+  <div class="card">
+    <div id="products-table">${productsTableHTML()}</div>
+  </div>`;
+}
+function productsTableHTML() {
+  let rows = DB.products;
+  if (productSearch) {
+    const q = productSearch.toLowerCase();
+    rows = rows.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+  }
+  if (!rows.length) return `<div style="padding:30px;text-align:center;color:var(--slate);">No products found.</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th>Specification</th><th>Unit</th><th>Quotes</th><th></th></tr></thead>
+    <tbody>
+      ${rows.map(p => {
+        const qCount = DB.quotations.filter(q=>q.productId===p.id).length;
+        const vendorCount = new Set(DB.quotations.filter(q=>q.productId===p.id).map(q=>q.vendorId)).size;
+        return `<tr>
+          <td class="td-pr">${p.id}</td>
+          <td style="font-weight:600;">${p.name}</td>
+          <td><span class="badge" style="background:var(--slate-light);color:#334155;">${p.category}</span></td>
+          <td class="td-muted" style="font-size:12px;max-width:280px;">${p.spec}</td>
+          <td class="td-muted">${p.unit}</td>
+          <td class="td-num">${qCount} <span style="color:#94A3B8;font-weight:400;font-size:11px;">(${vendorCount} vendors)</span></td>
+          <td class="td-actions">
+            <button class="btn btn-ghost btn-xs" onclick="openCompareForProduct('${p.id}')" ${qCount<2?'disabled style="opacity:.4;"':''}>Compare</button>
+            <button class="btn btn-ghost btn-xs" onclick="openEditProduct('${p.id}')">Edit</button>
+            <button class="btn btn-ghost btn-xs" style="color:var(--red);" onclick="deleteProduct('${p.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+function openNewProduct() { showModal('Add Product', productForm(), 'modal-md'); }
+function openEditProduct(id) {
+  const p = DB.products.find(x=>x.id===id);
+  if (p) showModal('Edit Product', productForm(p), 'modal-md');
+}
+function productForm(p) {
+  p = p || { id:'', name:'', category:'IT Hardware', unit:'pcs', spec:'' };
+  return `
+    <div class="field"><label class="field-label">Product Name <span class="req">*</span></label><input class="field-input" id="pf-name" value="${p.name}"></div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Category</label>
+        <select class="field-select" id="pf-category">
+          ${['IT Hardware','Electrical','Construction','Office Supplies','Medical','Agriculture','Logistics','Energy','Chemicals','Other'].map(c=>`<option ${c===p.category?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Unit of Measure</label>
+        <select class="field-select" id="pf-unit">
+          ${['pcs','boxes','bags','tonnes','litres','reams','days','months','meters','units'].map(u=>`<option ${u===p.unit?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">Specification / Description</label><textarea class="field-textarea" id="pf-spec">${p.spec}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct('${p.id || ''}')">${p.id ? 'Save Changes' : 'Add Product'}</button>
+    </div>`;
+}
+async function saveProduct(id) {
+  const name = $('#pf-name').value.trim();
+  if (!name) { toast('Product name is required', 'error'); return; }
+  const data = {
+    name,
+    category: $('#pf-category').value,
+    unit: $('#pf-unit').value,
+    spec: $('#pf-spec').value.trim(),
+  };
+  try {
+    if (id) {
+      const updated = await api('PUT', '/products/' + id, data);
+      const i = DB.products.findIndex(p => p.id === id);
+      if (i >= 0) DB.products[i] = updated;
+      toast('Product updated', 'success');
+    } else {
+      const created = await api('POST', '/products', data);
+      DB.products.unshift(created);
+      toast('Product added', 'success');
+    }
+    await refreshActivities();
+    closeModal();
+    navigate(document.querySelector('[data-page="products"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteProduct(id) {
+  const p = DB.products.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Delete ${p.name}?`)) return;
+  try {
+    await api('DELETE', '/products/' + id);
+    DB.products = DB.products.filter(x => x.id !== id);
+    await refreshActivities();
+    toast('Product deleted', 'success');
+    navigate(document.querySelector('[data-page="products"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// QUOTATIONS
+// ═══════════════════════════════════════════════════════════════════════════
+let quoteFilter = 'all';
+let quoteSearch = '';
+function renderQuotations() {
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Quotations</div>
+      <div class="page-sub">${DB.quotations.length} total quotations from ${new Set(DB.quotations.map(q=>q.vendorId)).size} vendors</div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewQuotation()">+ New Quotation</button>
+  </div>
+  <div class="tabs">
+    ${['all','pending','reviewed','approved','rejected','expired'].map(t=>`
+      <button class="tab${quoteFilter===t?' active':''}" onclick="quoteFilter='${t}'; navigate(document.querySelector('[data-page=quotations]'))">
+        ${t==='all'?'All':(STATUS_LABELS[t]?STATUS_LABELS[t][0]:t)}
+      </button>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body" style="padding:12px 16px;">
+      <input class="field-input" placeholder="Search by quote ID, vendor, product…" oninput="quoteSearch=this.value; refreshTable('quotes-table', quotesTableHTML)" value="${quoteSearch}">
+    </div>
+  </div>
+  <div class="card">
+    <div id="quotes-table">${quotesTableHTML()}</div>
+  </div>`;
+}
+function quotesTableHTML() {
+  let rows = DB.quotations.slice();
+  if (quoteFilter !== 'all') rows = rows.filter(q=>q.status===quoteFilter);
+  if (quoteSearch) {
+    const q = quoteSearch.toLowerCase();
+    rows = rows.filter(qt => {
+      const v = DB.vendors.find(x=>x.id===qt.vendorId);
+      const p = DB.products.find(x=>x.id===qt.productId);
+      return qt.id.toLowerCase().includes(q) ||
+             (v && v.name.toLowerCase().includes(q)) ||
+             (p && p.name.toLowerCase().includes(q));
+    });
+  }
+  if (!rows.length) return `<div style="padding:30px;text-align:center;color:var(--slate);">No quotations match.</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Quote #</th><th>Product</th><th>Vendor</th><th>Company</th><th class="td-num" style="text-align:right;">Qty</th><th class="td-num" style="text-align:right;">Unit Price</th><th class="td-num" style="text-align:right;">Total</th><th>Lead</th><th>Valid Until</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      ${rows.map(q => {
+        const v = DB.vendors.find(x=>x.id===q.vendorId);
+        const c = DB.companies.find(x=>x.id===q.companyId);
+        const p = DB.products.find(x=>x.id===q.productId);
+        return `<tr>
+          <td class="td-pr">${q.id}</td>
+          <td style="font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p?p.name:'—'}</td>
+          <td class="td-muted">${v?v.name:'—'}</td>
+          <td class="td-muted">${c?c.name:'—'}</td>
+          <td class="td-num" style="text-align:right;">${q.qty} ${p?p.unit:''}</td>
+          <td class="td-num" style="text-align:right;">${fmtINR(q.unitPrice)}</td>
+          <td class="td-num" style="text-align:right;font-weight:700;color:var(--blue);">${fmtINR(q.qty * q.unitPrice)}</td>
+          <td class="td-muted">${q.leadDays}d</td>
+          <td class="td-muted">${q.validUntil}</td>
+          <td>${badge(q.status)}</td>
+          <td class="td-actions">
+            <button class="btn btn-ghost btn-xs" onclick="viewQuotation('${q.id}')">View</button>
+            <button class="btn btn-ghost btn-xs" onclick="openEditQuotation('${q.id}')">Edit</button>
+            <button class="btn btn-ghost btn-xs" style="color:var(--red);" onclick="deleteQuotation('${q.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function openNewQuotation() { showModal('New Quotation', quotationForm(), 'modal-lg'); }
+function openEditQuotation(id) {
+  const q = DB.quotations.find(x=>x.id===id);
+  if (q) showModal('Edit Quotation '+id, quotationForm(q), 'modal-lg');
+}
+function quotationForm(q) {
+  q = q || { id:'', companyId: DB.companies[0]?.id || '', vendorId: DB.vendors[0]?.id || '', productId: DB.products[0]?.id || '', qty:1, unitPrice:0, leadDays:7, validUntil:'', status:'pending', notes:'' };
+  return `
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Buying Company <span class="req">*</span></label>
+        <select class="field-select" id="qf-company">
+          ${DB.companies.map(c=>`<option value="${c.id}" ${c.id===q.companyId?'selected':''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Vendor <span class="req">*</span></label>
+        <select class="field-select" id="qf-vendor">
+          ${DB.vendors.map(v=>`<option value="${v.id}" ${v.id===q.vendorId?'selected':''}>${v.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;"><label class="field-label">Product <span class="req">*</span></label>
+        <select class="field-select" id="qf-product">
+          ${DB.products.map(p=>`<option value="${p.id}" ${p.id===q.productId?'selected':''}>${p.name} (${p.unit})</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Quantity <span class="req">*</span></label><input class="field-input" id="qf-qty" type="number" min="1" value="${q.qty}"></div>
+      <div class="field"><label class="field-label">Unit Price (₹) <span class="req">*</span></label><input class="field-input" id="qf-price" type="number" min="0" step="0.01" value="${q.unitPrice}"></div>
+      <div class="field"><label class="field-label">Lead Time (days)</label><input class="field-input" id="qf-lead" type="number" min="0" value="${q.leadDays}"></div>
+      <div class="field"><label class="field-label">Valid Until</label><input class="field-input" id="qf-valid" type="date" value="${q.validUntil}"></div>
+      <div class="field"><label class="field-label">Status</label>
+        <select class="field-select" id="qf-status">
+          ${['pending','reviewed','approved','rejected','expired'].map(s=>`<option value="${s}" ${s===q.status?'selected':''}>${STATUS_LABELS[s][0]}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">Notes / Terms</label><textarea class="field-textarea" id="qf-notes">${q.notes||''}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuotation('${q.id || ''}')">${q.id ? 'Save Changes' : 'Add Quotation'}</button>
+    </div>`;
+}
+async function saveQuotation(id) {
+  const qty = parseInt($('#qf-qty').value, 10);
+  const price = parseFloat($('#qf-price').value);
+  if (!qty || qty < 1) { toast('Enter a valid quantity', 'error'); return; }
+  if (!price || price < 0) { toast('Enter a valid unit price', 'error'); return; }
+  const data = {
+    companyId: $('#qf-company').value,
+    vendorId: $('#qf-vendor').value,
+    productId: $('#qf-product').value,
+    qty, unitPrice: price,
+    leadDays: parseInt($('#qf-lead').value, 10) || 0,
+    validUntil: $('#qf-valid').value || '',
+    status: $('#qf-status').value,
+    notes: $('#qf-notes').value.trim(),
+  };
+  try {
+    if (id) {
+      const updated = await api('PUT', '/quotations/' + id, data);
+      const i = DB.quotations.findIndex(q => q.id === id);
+      if (i >= 0) DB.quotations[i] = updated;
+      toast('Quotation updated', 'success');
+    } else {
+      const created = await api('POST', '/quotations', data);
+      DB.quotations.unshift(created);
+      toast('Quotation added', 'success');
+    }
+    await refreshActivities();
+    closeModal();
+    navigate(document.querySelector('[data-page="quotations"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteQuotation(id) {
+  if (!confirm(`Delete this quotation?`)) return;
+  try {
+    await api('DELETE', '/quotations/' + id);
+    DB.quotations = DB.quotations.filter(x => x.id !== id);
+    await refreshActivities();
+    toast('Quotation deleted', 'success');
+    navigate(document.querySelector('[data-page="quotations"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+function viewQuotation(id) {
+  const q = DB.quotations.find(x=>x.id===id);
+  if (!q) return;
+  const v = DB.vendors.find(x=>x.id===q.vendorId);
+  const c = DB.companies.find(x=>x.id===q.companyId);
+  const p = DB.products.find(x=>x.id===q.productId);
+  showModal('Quotation ' + id, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+      <div><div style="font-size:10.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Vendor</div><div style="font-weight:700;">${v?.name||'—'}</div><div style="font-size:12px;color:var(--slate);">${v?.contact||''} · ${v?.email||''}</div></div>
+      <div><div style="font-size:10.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Buying Company</div><div style="font-weight:700;">${c?.name||'—'}</div><div style="font-size:12px;color:var(--slate);">${c?.city||''}, ${c?.country||''}</div></div>
+    </div>
+    <div style="background:var(--slate-light);border-radius:9px;padding:14px 16px;margin-bottom:14px;">
+      <div style="font-weight:700;margin-bottom:4px;">${p?.name||'—'}</div>
+      <div style="font-size:12px;color:var(--slate);">${p?.spec||''}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+      <div><div style="font-size:10.5px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Quantity</div><div style="font-size:18px;font-weight:800;font-family:var(--font-display);">${q.qty} ${p?.unit||''}</div></div>
+      <div><div style="font-size:10.5px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Unit Price</div><div style="font-size:18px;font-weight:800;font-family:var(--font-display);">${fmtINR(q.unitPrice)}</div></div>
+      <div><div style="font-size:10.5px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Total</div><div style="font-size:18px;font-weight:800;font-family:var(--font-display);color:var(--blue);">${fmtINR(q.qty * q.unitPrice)}</div></div>
+      <div><div style="font-size:10.5px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Lead Time</div><div style="font-size:18px;font-weight:800;font-family:var(--font-display);">${q.leadDays}d</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div><span style="font-size:12px;color:var(--slate);">Valid until:</span> <strong>${q.validUntil||'—'}</strong></div>
+      <div>${badge(q.status)}</div>
+    </div>
+    ${q.notes ? `<div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:#334155;"><strong style="font-size:11px;color:var(--slate);">NOTES:</strong> ${q.notes}</div>`: ''}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      ${q.status!=='approved' ? `<button class="btn btn-success" onclick="approveQuotation('${q.id}')">✓ Approve</button>` : ''}
+      ${q.status!=='rejected' ? `<button class="btn btn-danger" onclick="rejectQuotation('${q.id}')">✕ Reject</button>` : ''}
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+  `, 'modal-lg');
+}
+async function approveQuotation(id) {
+  try {
+    const updated = await api('POST', `/quotations/${id}/approve`);
+    const i = DB.quotations.findIndex(q => q.id === id);
+    if (i >= 0) DB.quotations[i] = updated;
+    await refreshActivities();
+    closeModal(); toast('Quotation approved', 'success');
+    navigate(document.querySelector('.nav-item.active'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function rejectQuotation(id) {
+  try {
+    const updated = await api('POST', `/quotations/${id}/reject`);
+    const i = DB.quotations.findIndex(q => q.id === id);
+    if (i >= 0) DB.quotations[i] = updated;
+    await refreshActivities();
+    closeModal(); toast('Quotation rejected', 'warning');
+    navigate(document.querySelector('.nav-item.active'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPARE QUOTATIONS (headline feature)
+// ═══════════════════════════════════════════════════════════════════════════
+let compareProductId = null;
+function openCompareForProduct(pid) {
+  compareProductId = pid;
+  navigate(document.querySelector('[data-page="compare"]'));
+}
+function renderCompare() {
+  // Pick a default product that has 2+ quotes
+  if (!compareProductId || !DB.quotations.some(q=>q.productId===compareProductId)) {
+    const grouped = {};
+    DB.quotations.forEach(q => grouped[q.productId] = (grouped[q.productId]||0)+1);
+    compareProductId = Object.entries(grouped).sort((a,b)=>b[1]-a[1])[0]?.[0] || null;
+  }
+  const productsWithQuotes = DB.products.filter(p =>
+    DB.quotations.some(q => q.productId === p.id)
+  );
+  const product = DB.products.find(p=>p.id===compareProductId);
+  const quotes = compareProductId ? DB.quotations.filter(q=>q.productId===compareProductId) : [];
+
+  // Compute scores: lower price = better; faster lead = better; vendor rating = better
+  const minPrice = quotes.length ? Math.min(...quotes.map(q=>q.unitPrice)) : 0;
+  const maxPrice = quotes.length ? Math.max(...quotes.map(q=>q.unitPrice)) : 0;
+  const minLead = quotes.length ? Math.min(...quotes.map(q=>q.leadDays)) : 0;
+  const maxLead = quotes.length ? Math.max(...quotes.map(q=>q.leadDays)) : 0;
+  function score(q) {
+    const v = DB.vendors.find(x=>x.id===q.vendorId);
+    const rating = v ? v.rating : 4;
+    const pNorm = maxPrice === minPrice ? 1 : 1 - (q.unitPrice - minPrice) / (maxPrice - minPrice);
+    const lNorm = maxLead === minLead ? 1 : 1 - (q.leadDays - minLead) / (maxLead - minLead);
+    const rNorm = (rating - 1) / 4;
+    // weights: price 50%, lead 25%, rating 25%
+    return Math.round((pNorm * 0.5 + lNorm * 0.25 + rNorm * 0.25) * 100);
+  }
+  const scored = quotes.map(q => ({ q, score: score(q) })).sort((a,b) => b.score - a.score);
+  const best = scored[0];
+  const avgPrice = quotes.length ? quotes.reduce((s,q)=>s+q.unitPrice, 0) / quotes.length : 0;
+  const savings = best ? Math.round((avgPrice - best.q.unitPrice) * best.q.qty) : 0;
+
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Compare Vendor Quotations</div>
+      <div class="page-sub">Side-by-side comparison of quotes for the same product. Best deal scored on price (50%), lead time (25%), and vendor rating (25%).</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-body">
+      <label class="field-label">Select Product to Compare</label>
+      <select class="field-select" onchange="compareProductId=this.value; navigate(document.querySelector('[data-page=compare]'))" style="max-width:520px;">
+        ${productsWithQuotes.map(p => {
+          const count = DB.quotations.filter(q=>q.productId===p.id).length;
+          return `<option value="${p.id}" ${p.id===compareProductId?'selected':''}>${p.name} — ${count} quote${count===1?'':'s'}</option>`;
+        }).join('')}
+      </select>
+    </div>
+  </div>
+
+  ${!product ? `<div class="card"><div class="card-body" style="padding:40px;text-align:center;color:var(--slate);">No products with quotations yet.</div></div>` :
+   quotes.length < 2 ? `<div class="alert alert-warning">Only one quotation exists for this product. Add more quotations to compare.</div>` :
+  `
+  <!-- Best deal banner -->
+  ${best ? `<div style="background:linear-gradient(135deg,#0D1B2A,#1A2D5A);border-radius:var(--radius);padding:20px 24px;margin-bottom:18px;color:#fff;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;">
+    <div>
+      <div style="font-size:10.5px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">★ Best Overall Quote</div>
+      <div style="font-size:18px;font-weight:800;font-family:var(--font-display);">${DB.vendors.find(v=>v.id===best.q.vendorId)?.name || '—'}</div>
+      <div style="font-size:12px;color:#94A3B8;margin-top:2px;">Quote ${best.q.id}</div>
+    </div>
+    <div>
+      <div style="font-size:10.5px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Score</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--font-display);">${best.score}/100</div>
+      <div style="font-size:11px;color:#94A3B8;">vs avg ${Math.round(scored.reduce((s,x)=>s+x.score,0)/scored.length)}</div>
+    </div>
+    <div>
+      <div style="font-size:10.5px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Unit Price</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--font-display);">${fmtINR(best.q.unitPrice)}</div>
+      <div style="font-size:11px;color:#6EE7B7;">${best.q.unitPrice<avgPrice?'↓ ':''}${Math.abs(((best.q.unitPrice-avgPrice)/avgPrice*100)).toFixed(1)}% ${best.q.unitPrice<avgPrice?'below':'above'} avg</div>
+    </div>
+    <div>
+      <div style="font-size:10.5px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Est. Savings</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--font-display);color:${savings>=0?'#6EE7B7':'#FCA5A5'};">${savings>=0?'':'−'}${fmtINR(Math.abs(savings))}</div>
+      <div style="font-size:11px;color:#94A3B8;">vs market avg</div>
+    </div>
+  </div>` : ''}
+
+  <!-- Stats -->
+  <div class="kpi-grid">
+    ${kpiCardStatic('Quotes Received', quotes.length, '#1A56DB', '#DBEAFE', '📄')}
+    ${kpiCardStatic('Vendors Quoting', new Set(quotes.map(q=>q.vendorId)).size, '#6C2BD9', '#EDEBFE', '👥')}
+    ${kpiCardStatic('Lowest Price', fmtINR(minPrice), '#057A55', '#DEF7EC', '↓')}
+    ${kpiCardStatic('Highest Price', fmtINR(maxPrice), '#C81E1E', '#FDE8E8', '↑')}
+    ${kpiCardStatic('Avg Price', fmtINR(Math.round(avgPrice)), '#B45309', '#FEF3C7', '~')}
+    ${kpiCardStatic('Price Spread', ((maxPrice-minPrice)/minPrice*100).toFixed(1)+'%', '#D61F69', '#FCE7F3', '⇄')}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Detailed Comparison — ${product.name}</div>
+      <div style="font-size:11px;color:var(--slate);">Ranked by composite score</div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Rank</th><th>Vendor</th><th>Quote #</th>
+        <th class="td-num" style="text-align:right;">Unit Price</th>
+        <th class="td-num" style="text-align:right;">Total</th>
+        <th class="td-num" style="text-align:right;">Lead</th>
+        <th>Rating</th><th>Valid Until</th><th>Score</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        ${scored.map((item, idx) => {
+          const q = item.q;
+          const v = DB.vendors.find(x=>x.id===q.vendorId);
+          const isBest = idx === 0;
+          const isWorst = idx === scored.length - 1;
+          const rowClass = isBest ? 'compare-best' : (isWorst && scored.length > 2 ? 'compare-worst' : '');
+          return `<tr class="${rowClass}">
+            <td style="font-weight:800;font-family:var(--font-display);font-size:15px;color:${isBest?'var(--green)':'var(--slate)'};">#${idx+1}</td>
+            <td style="font-weight:600;">${v?.name||'—'}<br><span style="font-size:11px;color:var(--slate);font-weight:400;">${v?.city||''}</span></td>
+            <td class="td-pr">${q.id}</td>
+            <td class="td-num" style="text-align:right;font-weight:${q.unitPrice===minPrice?'800':'600'};color:${q.unitPrice===minPrice?'var(--green)':'var(--text)'};">${fmtINR(q.unitPrice)}${q.unitPrice===minPrice?' ⬇':''}</td>
+            <td class="td-num" style="text-align:right;font-weight:700;color:var(--blue);">${fmtINR(q.qty * q.unitPrice)}</td>
+            <td class="td-num" style="text-align:right;color:${q.leadDays===minLead?'var(--green)':'var(--text)'};font-weight:${q.leadDays===minLead?'700':'400'};">${q.leadDays}d${q.leadDays===minLead?' ⚡':''}</td>
+            <td><span style="color:var(--amber);font-weight:700;">★ ${v?.rating.toFixed(1)||'—'}</span></td>
+            <td class="td-muted">${q.validUntil||'—'}</td>
+            <td><span class="score-bar"><span class="score-bar-fill" style="width:${item.score}%;"></span></span><strong>${item.score}</strong></td>
+            <td>${badge(q.status)}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- Notes side-by-side -->
+  <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+    ${scored.map((item, idx) => {
+      const q = item.q;
+      const v = DB.vendors.find(x=>x.id===q.vendorId);
+      return `<div class="card" style="padding:14px 16px;${idx===0?'border-color:var(--green);background:linear-gradient(135deg,rgba(5,122,85,.04),rgba(255,255,255,1));':''}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div style="font-weight:700;font-size:13px;">${v?.name||'—'}</div>
+          ${idx===0?'<span class="badge" style="background:var(--green-light);color:var(--green);">★ BEST</span>':''}
+        </div>
+        <div style="font-size:11px;color:var(--slate);margin-bottom:8px;">${q.id} · ${fmtINR(q.unitPrice)}/unit</div>
+        <div style="font-size:12.5px;color:#334155;line-height:1.5;">${q.notes||'No notes provided.'}</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div style="margin-top:18px;display:flex;justify-content:center;">
+    <button class="btn btn-success" onclick="approveQuotation('${best?.q.id}'); logActivity('compare', 'Compared ${quotes.length} quotations for ${product.name} — selected best vendor');">✓ Approve Best Quote (${DB.vendors.find(v=>v.id===best?.q.vendorId)?.name})</button>
+  </div>
+  `}`;
+}
+function kpiCardStatic(label, value, color, bg, icon) {
+  return `<div class="kpi-card" style="cursor:default;">
+    <div class="kpi-top">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-icon" style="background:${bg};color:${color};">${icon}</div>
+    </div>
+    <div class="kpi-value" style="font-size:22px;">${value}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// USER MANAGEMENT
+// ═══════════════════════════════════════════════════════════════════════════
+let userRoleFilter = 'all';
+function renderUsers() {
+  const isAdmin = SESSION && SESSION.role === 'admin';
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">User Management</div>
+      <div class="page-sub">${DB.users.length} users · ${DB.users.filter(u=>u.status==='active').length} active</div>
+    </div>
+    ${isAdmin ? `<button class="btn btn-primary" onclick="openNewUser()">+ Add User</button>` : ''}
+  </div>
+  ${!isAdmin ? `<div class="alert alert-info">You're signed in as <strong>${ROLE_CONFIG[SESSION.role].label}</strong> — only admins can add, edit, or remove users. You can still view the list.</div>` : ''}
+
+  <div class="tabs">
+    ${['all','admin','manager','analyst','viewer'].map(r=>`
+      <button class="tab${userRoleFilter===r?' active':''}" onclick="userRoleFilter='${r}'; navigate(document.querySelector('[data-page=users]'))">
+        ${r==='all'?'All':ROLE_CONFIG[r].label}
+      </button>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+        ${DB.users.filter(u => userRoleFilter==='all' || u.role===userRoleFilter).map(u => {
+          const cfg = ROLE_CONFIG[u.role];
+          const isSelf = SESSION && u.id === SESSION.userId;
+          return `<tr>
+            <td class="td-pr">${u.id}</td>
+            <td><div style="display:flex;align-items:center;gap:10px;">
+              <div class="user-avatar" style="background:${cfg.color};width:30px;height:30px;font-size:11px;">${initials(u.name)}</div>
+              <div><div style="font-weight:600;">${u.name}${isSelf?' <span style="font-size:10px;color:var(--blue);font-weight:700;">(you)</span>':''}</div></div>
+            </div></td>
+            <td class="td-muted">${u.email}</td>
+            <td>${roleBadge(u.role)}</td>
+            <td>${statusDot(u.status==='active')}</td>
+            <td class="td-muted">${u.joined}</td>
+            <td class="td-actions">
+              ${isAdmin && !isSelf ? `
+                <button class="btn btn-ghost btn-xs" onclick="openEditUser('${u.id}')">Edit</button>
+                <button class="btn btn-ghost btn-xs" onclick="toggleUserStatus('${u.id}')">${u.status==='active'?'Deactivate':'Activate'}</button>
+                <button class="btn btn-ghost btn-xs" style="color:var(--red);" onclick="deleteUser('${u.id}')">Delete</button>
+              ` : isSelf ? `<span style="color:var(--slate);font-size:11px;">— current session —</span>` : ''}
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- Role legend -->
+  <div class="card" style="margin-top:18px;padding:16px 20px;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px;">Role Permissions</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+      <div style="padding:10px 12px;background:var(--purple-light);border-radius:8px;">
+        <div style="font-weight:700;color:var(--purple);margin-bottom:4px;">⚙️ Admin</div>
+        <div style="font-size:11.5px;color:#475569;line-height:1.5;">Full system control. Manage users, companies, vendors, products, and all quotations.</div>
+      </div>
+      <div style="padding:10px 12px;background:var(--blue-light);border-radius:8px;">
+        <div style="font-weight:700;color:var(--blue);margin-bottom:4px;">👔 Manager</div>
+        <div style="font-size:11.5px;color:#475569;line-height:1.5;">Create and approve quotations. Manage vendors and products. Cannot edit users.</div>
+      </div>
+      <div style="padding:10px 12px;background:var(--teal-light);border-radius:8px;">
+        <div style="font-weight:700;color:var(--teal);margin-bottom:4px;">📊 Analyst</div>
+        <div style="font-size:11.5px;color:#475569;line-height:1.5;">Compare quotations and run analysis. Can create new quotations for review.</div>
+      </div>
+      <div style="padding:10px 12px;background:var(--slate-light);border-radius:8px;">
+        <div style="font-weight:700;color:#475569;margin-bottom:4px;">👁️ Viewer</div>
+        <div style="font-size:11.5px;color:#475569;line-height:1.5;">Read-only access to dashboards, vendors, products, and quotations.</div>
+      </div>
+    </div>
+  </div>`;
+}
+function openNewUser() { showModal('Add User', userForm(), 'modal-sm'); }
+function openEditUser(id) {
+  const u = DB.users.find(x=>x.id===id);
+  if (u) showModal('Edit User', userForm(u), 'modal-sm');
+}
+function userForm(u) {
+  u = u || { id:'', name:'', email:'', password:'', role:'viewer', status:'active' };
+  return `
+    <div class="field"><label class="field-label">Full Name <span class="req">*</span></label><input class="field-input" id="uf-name" value="${u.name}"></div>
+    <div class="field"><label class="field-label">Email <span class="req">*</span></label><input class="field-input" id="uf-email" type="email" value="${u.email}"></div>
+    <div class="field"><label class="field-label">${u.id?'New Password (leave blank to keep)':'Password'} ${u.id?'':'<span class="req">*</span>'}</label><input class="field-input" id="uf-password" type="text" value="${u.id?'':u.password}" placeholder="${u.id?'••••••':''}"></div>
+    <div class="field"><label class="field-label">Role</label>
+      <select class="field-select" id="uf-role">
+        ${Object.keys(ROLE_CONFIG).map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${ROLE_CONFIG[r].label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label class="field-label">Status</label>
+      <select class="field-select" id="uf-status">
+        <option value="active" ${u.status==='active'?'selected':''}>Active</option>
+        <option value="inactive" ${u.status==='inactive'?'selected':''}>Inactive</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser('${u.id || ''}')">${u.id ? 'Save Changes' : 'Add User'}</button>
+    </div>`;
+}
+async function saveUser(id) {
+  const name = $('#uf-name').value.trim();
+  const email = $('#uf-email').value.trim().toLowerCase();
+  const password = $('#uf-password').value;
+  if (!name || !email) { toast('Name and email are required', 'error'); return; }
+  if (!id && !password) { toast('Password is required for new users', 'error'); return; }
+  if (!id && password.length < 6) { toast('Password must be at least 6 characters', 'error'); return; }
+  const role = $('#uf-role').value;
+  const status = $('#uf-status').value;
+  try {
+    if (id) {
+      const body = { name, email, role, status };
+      if (password) body.password = password;
+      const updated = await api('PUT', '/users/' + id, body);
+      const i = DB.users.findIndex(u => u.id === id);
+      if (i >= 0) DB.users[i] = updated;
+      toast('User updated', 'success');
+    } else {
+      const created = await api('POST', '/users', { name, email, password, role, status });
+      DB.users.unshift(created);
+      toast('User added', 'success');
+    }
+    await refreshActivities();
+    closeModal();
+    navigate(document.querySelector('[data-page="users"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function toggleUserStatus(id) {
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  const newStatus = u.status === 'active' ? 'inactive' : 'active';
+  try {
+    const updated = await api('PUT', '/users/' + id, { status: newStatus });
+    const i = DB.users.findIndex(x => x.id === id);
+    if (i >= 0) DB.users[i] = updated;
+    await refreshActivities();
+    toast(`User ${newStatus === 'active' ? 'activated' : 'deactivated'}`, 'success');
+    navigate(document.querySelector('[data-page="users"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteUser(id) {
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`Delete user ${u.name}?`)) return;
+  try {
+    await api('DELETE', '/users/' + id);
+    DB.users = DB.users.filter(x => x.id !== id);
+    await refreshActivities();
+    toast('User deleted', 'success');
+    navigate(document.querySelector('[data-page="users"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ACTIVITY LOG
+// ═══════════════════════════════════════════════════════════════════════════
+let activityFilter = 'all';
+function renderActivity() {
+  let rows = DB.activities;
+  if (activityFilter !== 'all') rows = rows.filter(a => a.type === activityFilter);
+  const types = ['all', ...new Set(DB.activities.map(a=>a.type))];
+  return `
+  <div class="page-header">
+    <div>
+      <div class="page-title">Activity Log</div>
+      <div class="page-sub">A chronological record of every action taken in the system. Most recent first.</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="clearActivityLog()">Clear log</button>
+  </div>
+  <div class="tabs">
+    ${types.map(t=>`<button class="tab${activityFilter===t?' active':''}" onclick="activityFilter='${t}'; navigate(document.querySelector('[data-page=activity]'))">
+      ${t==='all'?'All Activity':t.charAt(0).toUpperCase()+t.slice(1).replace('-',' ')}
+    </button>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-body">
+      ${rows.length === 0 ? `<div style="text-align:center;color:var(--slate);padding:30px;">No activity to show.</div>` :
+        rows.map(a=>activityRow(a)).join('')}
+    </div>
+  </div>`;
+}
+async function clearActivityLog() {
+  if (!confirm('Clear the entire activity log?')) return;
+  try {
+    await api('DELETE', '/activities');
+    DB.activities = [];
+    toast('Activity log cleared', 'success');
+    navigate(document.querySelector('[data-page="activity"]'));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT — auto-login with saved JWT token, otherwise show auth screen
+// ═══════════════════════════════════════════════════════════════════════════
+async function init() {
+  switchAuthTab('login');
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return; // show login screen
+  try {
+    const { user } = await api('GET', '/auth/me');
+    SESSION = { userId: user.id, role: user.role, name: user.name, token };
+    await enterApp();
+  } catch (e) {
+    // token invalid/expired — clear and show login
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
